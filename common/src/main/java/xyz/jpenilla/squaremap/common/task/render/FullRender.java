@@ -8,7 +8,6 @@ import java.nio.file.Path;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -90,7 +89,7 @@ public final class FullRender extends AbstractRender {
 
             // find all region files
             Logging.logger().info(Messages.LOG_SCANNING_REGION_FILES);
-            final List<RegionCoordinate> regionFiles = this.getRegions();
+            final Set<RegionCoordinate> regionFiles = this.getRegions();
 
             // setup a spiral iterator
             final Iterator<RegionCoordinate> spiral = SpiralIterator.region(0, 0, this.maxRadius);
@@ -164,7 +163,7 @@ public final class FullRender extends AbstractRender {
         return this.totalRegions;
     }
 
-    private List<RegionCoordinate> getRegions() {
+    private Set<RegionCoordinate> getRegions() {
         final Set<RegionCoordinate> regions = new LinkedHashSet<>();
 
         for (final Path path : this.getRegionFiles()) {
@@ -193,7 +192,7 @@ public final class FullRender extends AbstractRender {
             regions.add(region);
         }
 
-        return List.copyOf(regions);
+        return regions;
     }
 
     private Path[] getRegionFiles() {
