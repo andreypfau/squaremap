@@ -2,6 +2,7 @@ package xyz.jpenilla.squaremap.common.data;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
+import java.awt.image.DataBufferInt;
 import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -60,6 +61,7 @@ public final class Image {
             int scaledZ = Mth.floor((double) this.region.z() / step);
 
             final BufferedImage image = this.getOrCreate(this.maxZoom - zoom, scaledX, scaledZ);
+            final int[] data = ((DataBufferInt) image.getRaster().getDataBuffer()).getData();
 
             int baseX = (this.region.x() * size) & (SIZE - 1);
             int baseZ = (this.region.z() * size) & (SIZE - 1);
@@ -68,7 +70,7 @@ public final class Image {
                     final int pixel = this.pixels[x][z];
                     if (pixel != Integer.MIN_VALUE) {
                         final int color = pixel == 0 ? TRANSPARENT : pixel;
-                        image.setRGB(baseX + (x / step), baseZ + (z / step), color);
+                        data[(baseZ + (z / step)) * SIZE + (baseX + (x / step))] = color;
                     }
                 }
             }
@@ -90,7 +92,13 @@ public final class Image {
                 throw new IOException("Failed to read image file '" + file.toAbsolutePath() + "', ImageIO.read(File) result is null. This means no " +
                     "supported image format was able to read it. The image file may have been malformed or corrupted, it will be overwritten.");
             }
-            return read;
+            if (read.getType() == BufferedImage.TYPE_INT_ARGB) {
+                return read;
+            }
+            final BufferedImage converted = newBufferedImage();
+            final int[] data = ((DataBufferInt) converted.getRaster().getDataBuffer()).getData();
+            read.getRGB(0, 0, SIZE, SIZE, data, 0, SIZE);
+            return converted;
         } catch (final IOException ex) {
             try {
                 Files.deleteIfExists(file);
